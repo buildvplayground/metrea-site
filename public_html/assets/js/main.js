@@ -60,6 +60,17 @@
     if(REDUCE)hero.classList.add("ready");
     else{requestAnimationFrame(function(){requestAnimationFrame(function(){hero.classList.add("ready");});});
       setTimeout(function(){hero.classList.add("ready");},400);}
+    // banner rotativo (crossfade); com reduced-motion fica no primeiro slide
+    var slides=[].slice.call(hero.querySelectorAll(".hero__media img")),cur=0;
+    if(slides.length>1&&!REDUCE){
+      setInterval(function(){
+        if(document.hidden)return;
+        var old=slides[cur];cur=(cur+1)%slides.length;var nx=slides[cur];
+        slides.forEach(function(s){s.classList.remove("is-top");});
+        nx.classList.add("is-top");nx.classList.remove("is-off");
+        setTimeout(function(){if(old!==slides[cur])old.classList.add("is-off");},1500);
+      },6500);
+    }
   }
 
   /* ---------- Bandas full-width: cortina de revelação ---------- */
@@ -127,11 +138,19 @@
     document.querySelector(".index").addEventListener("pointermove",function(e){px=e.clientX;py=e.clientY;if(!raf){tx=px;ty=py;raf=requestAnimationFrame(follow);}});
   }
   // lightbox
-  var LIST=rows.map(function(r){return{src:r.getAttribute("data-full"),cap:(r.querySelector("h3")||{}).textContent||"",loc:(r.querySelector(".loc")||{}).textContent||""};});
+  // cada obra entra com 1 foto (data-full) ou com a galeria inteira (data-gallery="a.webp|b.webp|...")
+  var LIST=[],START=[];
+  rows.forEach(function(r,ri){
+    START.push(LIST.length);
+    var cap=(r.querySelector("h3")||{}).textContent||"",loc=(r.querySelector(".loc")||{}).textContent||"";
+    var g=(r.getAttribute("data-gallery")||"").split("|").filter(Boolean);if(!g.length)g=[r.getAttribute("data-full")];
+    g.forEach(function(src,k){LIST.push({src:src,cap:cap,loc:loc,ri:ri,sub:g.length>1?"foto "+(k+1)+" de "+g.length:""});});
+  });
   var lb=document.getElementById("lb"),lbImg=document.getElementById("lb-img"),lbCap=document.getElementById("lb-cap"),lbCount=document.getElementById("lb-count"),idx=0;
-  function render(){var it=LIST[idx];lbImg.src=it.src;lbImg.alt=it.cap;lbCap.textContent=it.cap+(it.loc?"  ·  "+it.loc:"");lbCount.textContent=(idx+1)+" / "+LIST.length;}
-  function openLb(i){idx=i;render();lb.classList.add("open");document.body.style.overflow="hidden";document.getElementById("lb-x").focus();}
-  function closeLb(){lb.classList.remove("open");document.body.style.overflow="";if(rows[idx])rows[idx].focus();}
+  function render(){var it=LIST[idx];lbImg.src=it.src;lbImg.alt=it.cap+(it.sub?", "+it.sub:"");lbCap.textContent=it.cap+(it.loc?"  ·  "+it.loc:"")+(it.sub?"  ·  "+it.sub:"");lbCount.textContent=(idx+1)+" / "+LIST.length;
+    var nx=LIST[(idx+1)%LIST.length];if(nx&&nx.src!==it.src){(new Image()).src=nx.src;}}
+  function openLb(i){idx=START[i];render();lb.classList.add("open");document.body.style.overflow="hidden";document.getElementById("lb-x").focus();}
+  function closeLb(){lb.classList.remove("open");document.body.style.overflow="";var r=rows[LIST[idx].ri];if(r)r.focus();}
   function go(d){idx=(idx+d+LIST.length)%LIST.length;render();}
   rows.forEach(function(r,i){r.addEventListener("click",function(){openLb(i);});r.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openLb(i);}});});
   document.getElementById("lb-x").addEventListener("click",closeLb);
