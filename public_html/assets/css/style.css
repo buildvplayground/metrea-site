@@ -121,7 +121,8 @@ em,.it{font-style:italic}
 /* ==========================================================================
    HERO — full-bleed (imagem cheia + texto sobreposto), entrada elegante
    ========================================================================== */
-.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;background:var(--navy-950)}
+.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;background:var(--navy-950);
+  padding-top:96px} /* reserva o menu fixo (70px) + respiro: o texto nunca fica embaixo do menu */
 .hero__media{position:absolute;inset:-7% 0;z-index:0;overflow:hidden;will-change:transform}
 .hero__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;transition:opacity 1.4s ease}
 /* banner rotativo: o slide que entra fica por cima e aparece por fade; o anterior some depois */
@@ -158,8 +159,15 @@ em,.it{font-style:italic}
 .hero__count b{color:#fff;font-weight:500}
 /* celular: os números empilham à esquerda; os controles ficam no canto direito da faixa, sem aumentar a altura do banner */
 @media (max-width:600px){
+  /* espaçamento mais justo no celular para o banner continuar cabendo na tela com o respiro do menu */
+  .hero{padding-top:90px}
+  .hero__inner{padding-bottom:36px}
+  .hero .kicker{margin-bottom:14px}
+  .hero__sub{margin-top:16px}
+  .hero__cta{margin-top:22px}
+  .hero__stats{margin-top:24px;padding-top:18px;gap:16px 32px}
   .hero__stats{position:relative;padding-right:172px}
-  .hero__ctl{position:absolute;right:0;top:24px;margin:0;gap:10px}
+  .hero__ctl{position:absolute;right:0;top:18px;margin:0;gap:10px}
   .hero__arr{width:42px;height:42px}
   .hero__count{min-width:44px}
 }
@@ -496,7 +504,7 @@ em,.it{font-style:italic}
   .swatches{grid-template-columns:repeat(2,1fr)}
   .tech-cols{grid-template-columns:1fr 1fr}
   .footer .top{grid-template-columns:1fr;gap:26px}
-  .hero__stats{gap:22px 32px}
+  .hero__stats{gap:16px 32px}
   .scan-wide{aspect-ratio:4/3}
 }
 @media (max-width:400px){
