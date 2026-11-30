@@ -148,6 +148,21 @@ em,.it{font-style:italic}
 .hero__stats .st .n{font-family:var(--serif);font-size:clamp(1.9rem,3vw,2.7rem);line-height:1;color:#fff;letter-spacing:-.02em}
 .hero__stats .st .n b{color:var(--cyan);font-weight:400}
 .hero__stats .st .l{margin-top:7px;font-size:.82rem;color:#B9C7CE;letter-spacing:.01em}
+/* controles do banner rotativo (fim da faixa de números; no celular quebra para a própria linha, à direita) */
+.hero__ctl{margin-left:auto;align-self:center;display:flex;align-items:center;gap:14px}
+.hero__arr{width:46px;height:46px;display:grid;place-items:center;color:#fff;background:rgba(5,32,46,.35);
+  border:1px solid rgba(255,255,255,.32);border-radius:50%;cursor:pointer;transition:background .25s,border-color .25s,color .25s}
+.hero__arr svg{width:18px;height:18px}
+.hero__arr:hover,.hero__arr:focus-visible{background:var(--cyan);border-color:var(--cyan);color:var(--navy-950);outline:none}
+.hero__count{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:#B9C7CE;min-width:56px;text-align:center}
+.hero__count b{color:#fff;font-weight:500}
+/* celular: os números empilham à esquerda; os controles ficam no canto direito da faixa, sem aumentar a altura do banner */
+@media (max-width:600px){
+  .hero__stats{position:relative;padding-right:172px}
+  .hero__ctl{position:absolute;right:0;top:24px;margin:0;gap:10px}
+  .hero__arr{width:42px;height:42px}
+  .hero__count{min-width:44px}
+}
 
 /* entrada do texto do hero (no load, com stagger) */
 @media (prefers-reduced-motion:no-preference){

@@ -60,16 +60,31 @@
     if(REDUCE)hero.classList.add("ready");
     else{requestAnimationFrame(function(){requestAnimationFrame(function(){hero.classList.add("ready");});});
       setTimeout(function(){hero.classList.add("ready");},400);}
-    // banner rotativo (crossfade); com reduced-motion fica no primeiro slide
-    var slides=[].slice.call(hero.querySelectorAll(".hero__media img")),cur=0;
-    if(slides.length>1&&!REDUCE){
-      setInterval(function(){
-        if(document.hidden)return;
-        var old=slides[cur];cur=(cur+1)%slides.length;var nx=slides[cur];
+    // banner rotativo (crossfade) com setas, contador e swipe; sem autoplay com reduced-motion
+    var slides=[].slice.call(hero.querySelectorAll(".hero__media img")),cur=0,timer=null,hideT=null;
+    var ctl=hero.querySelector(".hero__ctl"),hn=hero.querySelector("[data-hero-n]"),ht=hero.querySelector("[data-hero-t]");
+    function pad(n){return(n<10?"0":"")+n;}
+    if(slides.length<2){if(ctl)ctl.hidden=true;}
+    else{
+      if(ht)ht.textContent=pad(slides.length);
+      var goSlide=function(n){
+        n=(n+slides.length)%slides.length;if(n===cur)return;
+        var nx=slides[n];cur=n;
         slides.forEach(function(s){s.classList.remove("is-top");});
         nx.classList.add("is-top");nx.classList.remove("is-off");
-        setTimeout(function(){if(old!==slides[cur])old.classList.add("is-off");},1500);
-      },6500);
+        if(hn)hn.textContent=pad(cur+1);
+        clearTimeout(hideT);
+        hideT=setTimeout(function(){slides.forEach(function(s,i){if(i!==cur)s.classList.add("is-off");});},1500);
+      };
+      var auto=function(){clearInterval(timer);if(!REDUCE)timer=setInterval(function(){if(!document.hidden)goSlide(cur+1);},6500);};
+      var step=function(d){goSlide(cur+d);auto();};
+      hero.querySelector("[data-hero-prev]").addEventListener("click",function(){step(-1);});
+      hero.querySelector("[data-hero-next]").addEventListener("click",function(){step(1);});
+      var hx=0,hy=0;
+      hero.addEventListener("touchstart",function(e){hx=e.touches[0].clientX;hy=e.touches[0].clientY;},{passive:true});
+      hero.addEventListener("touchend",function(e){var dx=e.changedTouches[0].clientX-hx,dy=e.changedTouches[0].clientY-hy;
+        if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx>0?-1:1);},{passive:true});
+      auto();
     }
   }
 
