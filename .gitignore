@@ -18,3 +18,4 @@ db-config.php
 # secrets nunca versionados
 *.env
 .env*
+_deploy-wp/pagina/
